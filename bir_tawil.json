@@ -63,7 +63,6 @@
         29.8,
         26.8
       ],
-      "fade_after_t": 11.5,
       "hide_at": 15.0
     },
     {
@@ -75,7 +74,6 @@
         30.2,
         16.0
       ],
-      "fade_after_t": 11.5,
       "hide_at": 15.0
     }
   ],
@@ -84,6 +82,7 @@
       "cue": "1899",
       "style": "straight",
       "pill": "1899 STRAIGHT BORDER",
+      "approximate": true,
       "color_bgr": [
         248,
         189,
@@ -112,6 +111,7 @@
       "cue": "jagged",
       "style": "jagged",
       "pill": "1902 JAGGED BORDER",
+      "approximate": true,
       "color_bgr": [
         68,
         68,
@@ -148,7 +148,9 @@
   "zones": [
     {
       "cue": "Halaib",
-      "label": "HALAIB \u2022 OIL & COAST",
+      "label": "HALAIB \u2022 OIL",
+      "ok": true,
+      "approximate": true,
       "color_bgr": [
         94,
         197,
@@ -180,7 +182,10 @@
     },
     {
       "cue": "inland",
-      "label": "BIR TAWIL \u2022 NO CLAIM",
+      "label": "BIR TAWIL",
+      "ok": false,
+      "crossed": true,
+      "approximate": true,
       "color_bgr": [
         68,
         68,
@@ -190,7 +195,7 @@
         33.75,
         21.87
       ],
-      "dy": 80,
+      "dy": 85,
       "coords": [
         [
           33.3,
@@ -211,61 +216,31 @@
       ]
     }
   ],
+  "measuring_lines": [
+    {
+      "cue": "trapezoid",
+      "from": [
+        33.3,
+        21.86
+      ],
+      "to": [
+        34.25,
+        21.86
+      ],
+      "label": "2,060 KM2"
+    }
+  ],
+  "stamps": [
+    {
+      "cue": "refuse",
+      "text": "UNCLAIMED"
+    }
+  ],
   "routes": [],
   "cta": {
     "cue": "planted",
     "pill": "WOULD YOU CLAIM IT?",
     "left": "YES",
     "right": "NO"
-  },
-  "camera_kf": [
-    [
-      0.0,
-      31.0,
-      22.0,
-      0.52
-    ],
-    [
-      4.8,
-      33.75,
-      21.87,
-      1.38
-    ],
-    [
-      8.5,
-      30.5,
-      22.0,
-      0.8
-    ],
-    [
-      12.0,
-      31.5,
-      21.8,
-      0.92
-    ],
-    [
-      16.0,
-      34.4,
-      22.2,
-      1.85
-    ],
-    [
-      20.5,
-      35.1,
-      22.3,
-      2.25
-    ],
-    [
-      26.0,
-      34.2,
-      22.0,
-      2.05
-    ],
-    [
-      36.0,
-      34.1,
-      22.0,
-      1.92
-    ]
-  ]
+  }
 }

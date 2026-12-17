@@ -1,0 +1,82 @@
+[
+  {
+    "id": "M01",
+    "description": "Camera hunting back and forth or static stalls >2.5s",
+    "check": "check_camera_motion"
+  },
+  {
+    "id": "M02",
+    "description": "Integer-pixel crop jitter",
+    "check": "check_subpixel_transforms"
+  },
+  {
+    "id": "M03",
+    "description": "Caption words leaked from raw speech-to-text",
+    "check": "check_caption_words_script_only"
+  },
+  {
+    "id": "M04",
+    "description": "Multi-word glossary names split across caption chunks",
+    "check": "check_glossary_integrity"
+  },
+  {
+    "id": "M05",
+    "description": "Hand-drawn polygons/lines instead of real Natural Earth/OSM geometry",
+    "check": "check_real_geometry"
+  },
+  {
+    "id": "M06",
+    "description": "Washed-out or stretched flags distorting aspect ratio",
+    "check": "check_flag_aspect_and_color"
+  },
+  {
+    "id": "M07",
+    "description": "Border faded in instead of drawn progressively with comet head",
+    "check": "check_border_draw_event"
+  },
+  {
+    "id": "M08",
+    "description": "Flag fill hiding the subject or lingering 30% washed bands",
+    "check": "check_post_reveal_tint"
+  },
+  {
+    "id": "M09",
+    "description": "Hard jump cuts between scenes without transitions",
+    "check": "check_frame_jumps"
+  },
+  {
+    "id": "M10",
+    "description": "Frozen ending frame in final 1.0 second",
+    "check": "check_tail_motion"
+  },
+  {
+    "id": "M11",
+    "description": "Tiny popups/labels (<28 px at 1080w) or ghosted double text",
+    "check": "check_min_text_size"
+  },
+  {
+    "id": "M12",
+    "description": "Bad flag fill colors (lightness outside 35-65% or sat >85%)",
+    "check": "check_flag_aspect_and_color"
+  },
+  {
+    "id": "M13",
+    "description": "Tiny subject (<35% width on small targets)",
+    "check": "check_label_safe_area"
+  },
+  {
+    "id": "M14",
+    "description": "Blurry upscaled map tiles (>1.3x upscale)",
+    "check": "check_map_upscale"
+  },
+  {
+    "id": "M15",
+    "description": "Caption overlapping badges/labels or outside 60 px safe margin",
+    "check": "check_label_safe_area"
+  },
+  {
+    "id": "M16",
+    "description": "Label/zone flashed shorter than 1.0s on screen",
+    "check": "check_label_duration"
+  }
+]
