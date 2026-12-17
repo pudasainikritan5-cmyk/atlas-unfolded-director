@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from director import _detect_story_beats, _spoken_stat, build_cue_plan
+from director import _detect_story_beats, _sample_camera_path, _spoken_stat, build_cue_plan
 
 
 class StoryBeatTests(unittest.TestCase):
@@ -51,6 +51,37 @@ class StoryBeatTests(unittest.TestCase):
         self.assertEqual(_spoken_stat("Five billion people live in Asia."), ("5B", "PEOPLE"))
         self.assertEqual(_spoken_stat("The country covers 77% of the land."), ("77%", "KEY STAT"))
         self.assertIsNone(_spoken_stat("In 1899, the border moved."))
+
+    def test_auto_camera_does_not_hold_for_more_than_2_5_seconds(self):
+        duration = 33.22
+        keyframes = _sample_camera_path(
+            [[0.0, 33.75, 21.87, 0.72], [duration, 33.75, 21.87, 0.82]],
+            duration,
+        )
+        self.assertLessEqual(max(b[0] - a[0] for a, b in zip(keyframes, keyframes[1:])), 1.25)
+
+        max_hold = current_hold = 0.0
+        previous = None
+        for frame in range(round(duration * 30)):
+            t = frame / 30.0
+            index = next(i for i in range(len(keyframes) - 1) if t <= keyframes[i + 1][0])
+            left, right = keyframes[index:index + 2]
+            progress = max(0.0, min(1.0, (t - left[0]) / (right[0] - left[0])))
+            progress = progress * progress * (3.0 - 2.0 * progress)
+            current = tuple(
+                left[axis] + (right[axis] - left[axis]) * progress
+                for axis in (1, 2, 3)
+            )
+            if previous is not None:
+                dx, dy = abs(current[0] - previous[0]), abs(current[1] - previous[1])
+                dz = current[2] - previous[2]
+                if dx < 0.05 and dy < 0.05 and abs(dz) < 0.0005:
+                    current_hold += 1.0 / 30.0
+                    max_hold = max(max_hold, current_hold)
+                else:
+                    current_hold = 0.0
+            previous = current
+        self.assertLessEqual(max_hold, 2.5)
 
     def test_cue_plan_focuses_named_places_and_adds_question_cta(self):
         sentences = [

@@ -133,6 +133,30 @@ def _spoken_stat(text):
         return value, sub
     return None
 
+def _sample_camera_path(keyframes, duration, max_gap=1.25):
+    if len(keyframes) < 2:
+        return keyframes
+
+    sampled = [keyframes[0]]
+    for left, right in zip(keyframes, keyframes[1:]):
+        gap = right[0] - left[0]
+        steps = max(1, math.ceil(gap / max_gap))
+        for step in range(1, steps):
+            u = step / steps
+            t = left[0] + gap * u
+            # Keep gentle reframing active through narration stretches without new landmarks.
+            phase = 2.0 * math.pi * t / 4.2
+            drift = math.sin(phase)
+            zoom_pulse = 0.035 * math.sin(2.0 * math.pi * t / 3.6)
+            sampled.append([
+                round(t, 3),
+                left[1] + (right[1] - left[1]) * u + 0.14 * drift,
+                left[2] + (right[2] - left[2]) * u + 0.055 * (math.cos(phase) - 1.0),
+                left[3] + (right[3] - left[3]) * u + zoom_pulse,
+            ])
+        sampled.append(right)
+    return sampled
+
 def fit_bbox_zoom(bbox_ll, z, tx0, ty0, frame_w=1080, fill_ratio=0.80):
     # Compute zoom fitting the country/zone bounding box to fill_ratio of frame width
     min_lo, min_la, max_lo, max_la = bbox_ll
@@ -272,7 +296,7 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
         for kf in sorted(kfs, key=lambda x: x[0]):
             if not clean_kfs or kf[0] > clean_kfs[-1][0] + 0.2:
                 clean_kfs.append(kf)
-        cues["camera_kf"] = clean_kfs
+        cues["camera_kf"] = _sample_camera_path(clean_kfs, duration)
 
     # Add whoosh SFX ONLY on camera moves (>15% zoom delta)
     for i in range(1, len(cues["camera_kf"])):
