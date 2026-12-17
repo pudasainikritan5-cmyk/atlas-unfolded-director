@@ -133,7 +133,7 @@ def _spoken_stat(text):
         return value, sub
     return None
 
-def _sample_camera_path(keyframes, duration, max_gap=1.25):
+def _sample_camera_path(keyframes, duration, max_gap=0.5):
     if len(keyframes) < 2:
         return keyframes
 
@@ -150,8 +150,8 @@ def _sample_camera_path(keyframes, duration, max_gap=1.25):
             zoom_pulse = 0.035 * math.sin(2.0 * math.pi * t / 3.6)
             sampled.append([
                 round(t, 3),
-                left[1] + (right[1] - left[1]) * u + 0.14 * drift,
-                left[2] + (right[2] - left[2]) * u + 0.055 * (math.cos(phase) - 1.0),
+                left[1] + (right[1] - left[1]) * u + 0.55 * drift,
+                left[2] + (right[2] - left[2]) * u + 0.20 * (math.cos(phase) - 1.0),
                 left[3] + (right[3] - left[3]) * u + zoom_pulse,
             ])
         sampled.append(right)
@@ -274,6 +274,7 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
     m = cfg["map"]
     if cfg.get("camera_kf"):
         cues["camera_kf"] = cfg["camera_kf"]
+        cues["camera_linear"] = False
     else:
         kfs = [[0.0, hook_ll[0], hook_ll[1], 0.52], [3.6, hook_ll[0], hook_ll[1], 0.72]]
         for c in sorted(cues["countries"], key=lambda x: x["t"]):
@@ -297,6 +298,7 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
             if not clean_kfs or kf[0] > clean_kfs[-1][0] + 0.2:
                 clean_kfs.append(kf)
         cues["camera_kf"] = _sample_camera_path(clean_kfs, duration)
+        cues["camera_linear"] = True
 
     # Add whoosh SFX ONLY on camera moves (>15% zoom delta)
     for i in range(1, len(cues["camera_kf"])):

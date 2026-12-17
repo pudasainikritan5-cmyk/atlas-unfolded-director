@@ -58,7 +58,7 @@ class StoryBeatTests(unittest.TestCase):
             [[0.0, 33.75, 21.87, 0.72], [duration, 33.75, 21.87, 0.82]],
             duration,
         )
-        self.assertLessEqual(max(b[0] - a[0] for a, b in zip(keyframes, keyframes[1:])), 1.25)
+        self.assertLessEqual(max(b[0] - a[0] for a, b in zip(keyframes, keyframes[1:])), 0.5)
 
         max_hold = current_hold = 0.0
         previous = None

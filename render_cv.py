@@ -8,10 +8,12 @@ from effects import (draw_comet_border, draw_crossed_tile, draw_measuring_line,
 from fonts import load_fonts
 from geo import ll2px
 
-def _cam_at(kf, t, z, tx0, ty0):
+def _cam_at(kf, t, z, tx0, ty0, smooth=True):
     for i in range(len(kf) - 1):
         if t <= kf[i + 1][0]:
-            u = ease_io((t - kf[i][0]) / max(0.01, kf[i + 1][0] - kf[i][0]))
+            u = (t - kf[i][0]) / max(0.01, kf[i + 1][0] - kf[i][0])
+            if smooth:
+                u = ease_io(u)
             x0, y0 = ll2px(kf[i][1], kf[i][2], z, tx0, ty0)
             x1, y1 = ll2px(kf[i + 1][1], kf[i + 1][2], z, tx0, ty0)
             return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, kf[i][3] + (kf[i + 1][3] - kf[i][3]) * u
@@ -81,7 +83,10 @@ def render_video(cfg, cues, chunks, base_bgr, country_assets, audio_wav, out_mp4
     active_year = None
     for fi in range(tot_f):
         t = fi / float(FPS)
-        cx, cy, zoom = _cam_at(cues["camera_kf"], t, z, tx0, ty0)
+        cx, cy, zoom = _cam_at(
+            cues["camera_kf"], t, z, tx0, ty0,
+            smooth=not cues.get("camera_linear", False),
+        )
         meta["camera_log"].append((round(t, 4), round(cx, 2), round(cy, 2), round(zoom, 4)))
         meta["max_upscale"] = max(meta["max_upscale"], zoom)  # relative to native 1080w tile scale
         zoom_eff = zoom * sc_ui
