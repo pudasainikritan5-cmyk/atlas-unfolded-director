@@ -1,6 +1,6 @@
 import json, os
 
-REG_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "mistakes_registry.json")
+REG_PATH = os.path.join(os.path.dirname(__file__), "mistakes_registry.json")
 
 def run_regression(video_path, qa_results):
     with open(REG_PATH, "r", encoding="utf-8") as f:

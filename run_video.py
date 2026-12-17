@@ -1,21 +1,34 @@
 import argparse, json, os, shutil, sys
-from engine.align import align_script_words, chunk_captions, voice_duration
-from engine.audio import generate_voiceover, mix_master
-from engine.director import build_cue_plan
-from engine.geo import fetch_basemap, load_natural_earth, prepare_country_asset
-from engine.qa_gates import run_qa_gates
-from engine.regression import run_regression
-from engine.render_cv import render_video
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", required=True)
+    ap.add_argument("--config", required=True, help="JSON file containing map geometry and visual cue data")
+    ap.add_argument("--script-file", help="UTF-8 narration text; replaces the sentences in --config")
+    ap.add_argument("--voice", help="Edge TTS voice name (defaults to config voice or the built-in narrator)")
     ap.add_argument("--mode", choices=["preview", "draft", "test6s", "final"], default="draft")
     ap.add_argument("--out-dir", default="/content/drive/MyDrive/AtlasUnfolded_Videos")
     args = ap.parse_args()
 
     with open(args.config, "r", encoding="utf-8") as f:
         cfg = json.load(f)
+    voice = args.voice or cfg.get("voice")
+    if voice:
+        os.environ["ATLAS_TTS_VOICE"] = voice
+
+    from align import align_script_words, chunk_captions, voice_duration
+    from audio import generate_voiceover, mix_master
+    from director import build_cue_plan
+    from geo import fetch_basemap, load_natural_earth, prepare_country_asset
+    from qa_gates import run_qa_gates
+    from regression import run_regression
+    from render_cv import render_video
+
+    if args.script_file:
+        with open(args.script_file, "r", encoding="utf-8") as f:
+            paragraphs = [line.strip() for line in f if line.strip()]
+        if not paragraphs:
+            ap.error("--script-file must contain at least one non-empty line")
+        cfg["sentences"] = [{"text": line} for line in paragraphs]
     with open("glossary.json", "r", encoding="utf-8") as f:
         glossary = json.load(f)
 

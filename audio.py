@@ -2,7 +2,7 @@ import asyncio, os, subprocess, wave, requests
 import numpy as np
 
 SR = 44100
-VOICE = "en-US-AndrewMultilingualNeural"
+VOICE = os.environ.get("ATLAS_TTS_VOICE", "en-US-AndrewMultilingualNeural")
 SFX_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "sfx")
 
 def _save_wav(path, arr):

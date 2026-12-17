@@ -1,7 +1,7 @@
 import glob, os, requests
 from PIL import ImageFont
 
-FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "fonts")
+FONT_DIR = os.path.join(os.path.dirname(__file__), "assets", "fonts")
 FONT_URLS = [
     ("Poppins-Bold.ttf", "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf"),
     ("Montserrat-Bold.ttf", "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"),

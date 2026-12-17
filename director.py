@@ -1,6 +1,6 @@
 import json, math, os, re
 
-EFFECTS_LOG_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "effects_log.json")
+EFFECTS_LOG_PATH = os.path.join(os.path.dirname(__file__), "effects_log.json")
 
 TRAVEL_VERBS = {
     "fly": "plane", "plane": "plane", "flight": "plane",
@@ -14,6 +14,124 @@ def _find_word_time(words, keyword, fallback=0.0):
         if kw and kw in re.sub(r"[^a-z0-9]", "", w["w"].lower()):
             return max(0.0, round(w["s"] - 0.05, 3))
     return fallback
+
+def _sentence_start_times(sentences, words, duration):
+    aligned = []
+    for word in words:
+        parts = re.findall(r"[a-z0-9]+", word["w"].lower())
+        aligned.extend((part, word["s"]) for part in parts)
+
+    starts = []
+    cursor = 0
+    for index, sentence in enumerate(sentences):
+        text = sentence["text"] if isinstance(sentence, dict) else sentence
+        tokens = re.findall(r"[a-z0-9]+", text.lower())
+        match_at = None
+        if tokens:
+            for pos in range(cursor, len(aligned) - len(tokens) + 1):
+                if [item[0] for item in aligned[pos:pos + len(tokens)]] == tokens:
+                    match_at = pos
+                    break
+        if match_at is not None:
+            starts.append(aligned[match_at][1])
+            cursor = match_at + len(tokens)
+        else:
+            starts.append(duration * index / max(1, len(sentences)))
+    return starts
+
+def _short_hook(text, max_chars=28):
+    phrase = re.split(r"[.!?;:—]", text, maxsplit=1)[0].strip()
+    if len(phrase) <= max_chars:
+        return phrase.upper()
+    shortened = phrase[:max_chars - 1].rsplit(" ", 1)[0].strip()
+    return f"{shortened}…".upper()
+
+def _detect_story_beats(sentences, words, duration):
+    starts = _sentence_start_times(sentences, words, duration)
+    beats = []
+    patterns = (
+        ("question", re.compile(r"\?|\bwould you\b|\bwhat if\b|\bwhich would\b", re.I), "YOUR TURN"),
+        ("contrast", re.compile(r"\bbut\b|\bhowever\b|\byet\b|\bexcept\b|\bunlike\b", re.I), "THE TWIST"),
+        ("reveal", re.compile(r"\bmeet\b|\bturns out\b|\bthe truth\b|\bhere'?s\b|\bin fact\b", re.I), "THE REVEAL"),
+        ("stakes", re.compile(r"\bmeans\b|\bcauses?\b|\bforces?\b|\bso\b|\btherefore\b|\bwithout\b", re.I), "WHY IT MATTERS"),
+        ("journey", re.compile(r"\btravel\b|\broute\b|\bfrom\b.+\bto\b|\bcross(?:es|ed)?\b", re.I), "THE JOURNEY"),
+        ("list", re.compile(r"\bfirst\b|\bsecond\b|\bthird\b|\bfinally\b|\bone of\b|\b\d+ (?:ways|reasons|regions)\b", re.I), "THE BREAKDOWN"),
+    )
+    for index, sentence in enumerate(sentences):
+        text = sentence["text"] if isinstance(sentence, dict) else sentence
+        if index == 0:
+            kind, title = "hook", _short_hook(text)
+        else:
+            year = re.search(r"\b(?:18|19|20)\d{2}\b", text)
+            stat = _spoken_stat(text)
+            if year:
+                kind, title = "date", f"{year.group(0)} • THE TURNING POINT"
+            elif stat:
+                kind, title = "stat", "THE SCALE"
+            else:
+                found = next(((name, label) for name, pattern, label in patterns if pattern.search(text)), None)
+                if not found:
+                    continue
+                kind, title = found
+        beats.append({"kind": kind, "title": title.upper(), "t": round(starts[index], 3), "text": text})
+
+    # Keep automatic emphasis legible instead of stacking several cards at once.
+    filtered = []
+    for beat in beats:
+        if filtered and beat["t"] - filtered[-1]["t"] < 1.2 and beat["kind"] not in {"date", "stat", "question"}:
+            continue
+        filtered.append(beat)
+    return filtered
+
+def _sentence_focus(text, cfg, fallback):
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    candidates = []
+    for group in ("countries", "zones", "places"):
+        for item in cfg.get(group, []):
+            point = item.get("label_ll") or item.get("center_ll") or item.get("coordinates")
+            if not point or len(point) < 2:
+                continue
+            for name in (item.get("name"), item.get("label"), item.get("cue")):
+                if name:
+                    name_words = re.findall(r"[a-z0-9]+", name.lower())
+                    candidates.append((len(name_words), name_words, point))
+    for _, name_words, point in sorted(candidates, reverse=True):
+        size = len(name_words)
+        if any(words[index:index + size] == name_words for index in range(len(words) - size + 1)):
+            return [point[0], point[1]]
+    return [fallback[0], fallback[1]]
+
+def _spoken_stat(text):
+    number = r"(?:\d[\d,.]*|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)"
+    pattern = re.compile(
+        rf"\b(?P<number>{number})(?:\s+(?P<scale>hundred|thousand|million|billion))?"
+        r"(?:\s+(?P<unit>people|countries|regions|states|miles|kilometers|kilometres|percent|years))?\b",
+        re.I,
+    )
+    scales = {"hundred": "H", "thousand": "K", "million": "M", "billion": "B"}
+    words = {
+        "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
+        "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+        "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+        "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
+        "eighteen": "18", "nineteen": "19", "twenty": "20",
+    }
+    for match in pattern.finditer(text):
+        raw_number = match.group("number")
+        scale = match.group("scale")
+        unit = match.group("unit")
+        if not (scale or unit or "%" in text or "$" in text):
+            continue
+        if re.fullmatch(r"(?:18|19|20)\d{2}", raw_number):
+            continue
+        value = words.get(raw_number.lower(), raw_number.replace(",", ""))
+        if scale:
+            value += scales[scale.lower()]
+        elif unit == "percent" or (match.end() < len(text) and text[match.end():].lstrip().startswith("%")):
+            value += "%"
+        sub = unit.upper() if unit and unit.lower() != "percent" else "KEY STAT"
+        return value, sub
+    return None
 
 def fit_bbox_zoom(bbox_ll, z, tx0, ty0, frame_w=1080, fill_ratio=0.80):
     # Compute zoom fitting the country/zone bounding box to fill_ratio of frame width
@@ -34,7 +152,6 @@ def generate_config_from_script(video_id, script_sentences, places):
         "lines": [],
         "zones": [p for p in places if p.get("kind") == "zone"],
         "routes": [],
-        "cta": {"cue": "comment", "pill": "WOULD YOU CLAIM IT?", "left": "YES", "right": "NO"},
     }
 
 def build_cue_plan(cfg, words, duration, country_bboxes=None):
@@ -50,6 +167,7 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
         "years": [],
         "measuring_lines": cfg.get("measuring_lines", []),
         "stamps": cfg.get("stamps", []),
+        "beats": _detect_story_beats(cfg.get("sentences", []), words, duration),
         "sfx": [(0.12, "whoosh", 0.30)],
         "cta": None,
         "camera_kf": [],
@@ -79,6 +197,20 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
         ml["t"] = _find_word_time(words, ml.get("cue", "trapezoid"), 6.0)
         cues["sfx"].append((ml["t"], "tick", 0.22))
 
+    hook_ll = cfg["map"]["hook_ll"]
+    for beat in cues["beats"]:
+        beat["focus_ll"] = _sentence_focus(beat["text"], cfg, hook_ll)
+        if beat["kind"] == "stat":
+            stat = _spoken_stat(beat["text"])
+            if stat:
+                cues["stats"].append({"value": stat[0], "sub": stat[1], "t": beat["t"]})
+        if beat["kind"] in {"hook", "journey"}:
+            cues["sfx"].append((beat["t"], "whoosh", 0.20))
+        elif beat["kind"] in {"date", "stat"}:
+            cues["sfx"].append((beat["t"], "tick", 0.20))
+        else:
+            cues["sfx"].append((beat["t"], "pop", 0.22))
+
     # Auto-detect spoken numbers / years / percentages / dollar values (Task 7)
     seen = set()
     for w in words:
@@ -89,21 +221,33 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
             cues["years"].append({"year": clean, "t": t0})
             cues["stats"].append({"value": clean, "sub": "YEAR DRAWN", "t": t0})
             cues["sfx"].append((t0, "tick", 0.22))
-        elif re.search(r"(\$\d+|\d+%|\d+[xX]\b)", clean) and clean not in seen:
+        elif re.search(r"(\$\d+|\d+%|\b\d+[xX]\b)", clean) and clean not in seen:
             seen.add(clean)
             t0 = max(0.0, round(w["s"] - 0.05, 3))
-            cues["stats"].append({"value": clean, "sub": "KEY STAT", "t": t0})
-            cues["sfx"].append((t0, "tick", 0.22))
+            if not any(abs(stat["t"] - t0) < 1.5 for stat in cues["stats"]):
+                cues["stats"].append({"value": clean, "sub": "KEY STAT", "t": t0})
+                cues["sfx"].append((t0, "tick", 0.22))
 
     cta_cfg = cfg.get("cta")
     if cta_cfg:
         t_cta = _find_word_time(words, cta_cfg.get("cue", "planted"), max(0.0, duration - 4.5))
         cues["cta"] = {**cta_cfg, "t": t_cta}
         cues["sfx"].append((t_cta, "pop", 0.26))
+    else:
+        questions = [beat for beat in cues["beats"] if beat["kind"] == "question"]
+        if questions and questions[-1]["t"] >= duration * 0.65:
+            question = questions[-1]
+            cues["cta"] = {
+                "t": question["t"],
+                "pill": "WHAT DO YOU THINK?",
+                "left": "COMMENT",
+                "right": "BELOW",
+                "auto": True,
+            }
+            cues["sfx"].append((question["t"], "pop", 0.26))
 
     # Auto-camera from REAL geometry bounding boxes (Task 5, no hand-written keyframes required!)
     m = cfg["map"]
-    hook_ll = m["hook_ll"]
     if cfg.get("camera_kf"):
         cues["camera_kf"] = cfg["camera_kf"]
     else:
@@ -116,6 +260,12 @@ def build_cue_plan(cfg, words, duration, country_bboxes=None):
             else:
                 clon, clat, zm = c["label_ll"][0], c["label_ll"][1], 0.82
             kfs.append([round(c["t"] + 0.4, 2), clon, clat, zm])
+        for beat in cues["beats"]:
+            if beat["kind"] == "hook":
+                continue
+            clon, clat = beat["focus_ll"]
+            zoom = {"question": 0.72, "contrast": 0.82, "journey": 0.90}.get(beat["kind"], 0.98)
+            kfs.append([round(min(duration, beat["t"] + 0.35), 2), clon, clat, zoom])
         kfs.append([round(duration, 2), hook_ll[0], hook_ll[1], 1.18])
         # Guarantee strictly increasing timestamps & gentle drift
         clean_kfs = []

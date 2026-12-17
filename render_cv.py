@@ -1,12 +1,12 @@
 import math, subprocess
 import cv2, numpy as np
 from PIL import Image, ImageDraw
-from .effects import (draw_comet_border, draw_crossed_tile, draw_measuring_line,
-                      draw_neon_ripple, draw_stamp, draw_stat_card,
-                      draw_typed_tag, draw_vehicle_icon, draw_year_ticker,
-                      ease_io, ease_out, overshoot, quadratic_arc, stroke_subpath)
-from .fonts import load_fonts
-from .geo import ll2px
+from effects import (draw_comet_border, draw_crossed_tile, draw_measuring_line,
+                     draw_neon_ripple, draw_stamp, draw_stat_card,
+                     draw_typed_tag, draw_vehicle_icon, draw_year_ticker,
+                     ease_io, ease_out, overshoot, quadratic_arc, stroke_subpath)
+from fonts import load_fonts
+from geo import ll2px
 
 def _cam_at(kf, t, z, tx0, ty0):
     for i in range(len(kf) - 1):
@@ -173,6 +173,16 @@ def render_video(cfg, cues, chunks, base_bgr, country_assets, audio_wav, out_mp4
         if 0.4 <= t <= 4.2:
             hx, hy = hook_xy[0] * zoom_eff + M[0, 2], hook_xy[1] * zoom_eff + M[1, 2]
             draw_neon_ripple(frame, (hx, hy), t)
+        for beat in cues.get("beats", []):
+            elapsed = t - beat["t"]
+            if beat["kind"] != "hook" and 0.0 <= elapsed <= 0.9:
+                bx, by = ll2px(beat["focus_ll"][0], beat["focus_ll"][1], z, tx0, ty0)
+                draw_neon_ripple(
+                    frame,
+                    (bx * zoom_eff + M[0, 2], by * zoom_eff + M[1, 2]),
+                    elapsed,
+                    color=(7, 193, 255) if beat["kind"] in {"date", "stat"} else (94, 197, 34),
+                )
 
         # --- SINGLE-PASS PIL UI OVERLAY ---
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -180,7 +190,12 @@ def render_video(cfg, cues, chunks, base_bgr, country_assets, audio_wav, out_mp4
         ui_boxes = []
 
         # Top hook/beat pill
-        ptxt, pt0 = cues["hook_pill"], 0.45
+        hook = next((beat for beat in cues.get("beats", []) if beat["kind"] == "hook"), None)
+        ptxt = hook["title"] if hook else cues["hook_pill"]
+        pt0 = hook["t"] if hook else 0.45
+        for beat in cues.get("beats", []):
+            if t >= beat["t"] and beat["kind"] != "hook":
+                ptxt, pt0 = beat["title"], beat["t"]
         for ln in cues["lines"]:
             if t >= ln["t"] and ln.get("pill"):
                 ptxt, pt0 = ln["pill"], ln["t"]
@@ -287,7 +302,7 @@ def render_video(cfg, cues, chunks, base_bgr, country_assets, audio_wav, out_mp4
         for ch in chunks:
             if ch["s"] <= t <= ch["e"]:
                 dr.text((W // 2, cap_y), ch["t"].upper(), font=fonts["cap"],
-                        fill=(255, 193, 7, 255), stroke_width=max(3, int(7 * sc_ui)), stroke_fill=(0, 0, 0, 255), anchor="mm")
+                        fill=(255, 255, 255, 255), stroke_width=max(3, int(7 * sc_ui)), stroke_fill=(0, 0, 0, 255), anchor="mm")
                 cap_box = dr.textbbox((W // 2, cap_y), ch["t"].upper(), font=fonts["cap"], anchor="mm")
                 break
 
