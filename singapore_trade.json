@@ -1,0 +1,86 @@
+{
+  "id": "demo_singapore_trade",
+  "hook_pill": "GLOBAL CHOKEPOINT",
+  "map": {
+    "z": 5,
+    "tx0": 21,
+    "tx1": 28,
+    "ty0": 13,
+    "ty1": 18,
+    "center": [
+      101.0,
+      3.0
+    ],
+    "hook_ll": [
+      103.82,
+      1.35
+    ]
+  },
+  "sentences": [
+    {
+      "text": "Thousands of cargo ships squeeze through one tiny strait every year, making Singapore rich.",
+      "rate": "+5%",
+      "pitch": "+2Hz"
+    },
+    {
+      "text": "Lying right below Malaysia, Singapore controls the exit to the Strait of Malacca.",
+      "rate": "+2%",
+      "pitch": "+0Hz"
+    },
+    {
+      "text": "Would you build a mega port here\u2014Yes or No? Comment below.",
+      "rate": "+4%",
+      "pitch": "+2Hz"
+    }
+  ],
+  "countries": [
+    {
+      "name": "Malaysia",
+      "iso_a3": "MYS",
+      "iso2": "my",
+      "cue": "Malaysia",
+      "label_ll": [
+        102.0,
+        4.2
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "cue": "ships",
+      "icon": "ship",
+      "from": [
+        82.0,
+        7.5
+      ],
+      "to": [
+        103.82,
+        1.35
+      ],
+      "bend": 0.18,
+      "dur": 2.4
+    },
+    {
+      "cue": "exit",
+      "icon": "ship",
+      "from": [
+        103.82,
+        1.35
+      ],
+      "to": [
+        116.0,
+        12.0
+      ],
+      "bend": -0.15,
+      "dur": 2.0
+    }
+  ],
+  "lines": [],
+  "zones": [],
+  "cta": {
+    "cue": "build",
+    "pill": "BUILD A MEGA PORT?",
+    "left": "YES",
+    "right": "NO"
+  }
+}

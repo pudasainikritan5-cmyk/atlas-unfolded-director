@@ -1,0 +1,271 @@
+{
+  "id": "video_05_bir_tawil",
+  "hook_pill": "NO-MAN'S LAND \u2022 0 PEOPLE",
+  "map": {
+    "z": 6,
+    "tx0": 32,
+    "tx1": 42,
+    "ty0": 22,
+    "ty1": 33,
+    "center": [
+      31.5,
+      22.0
+    ],
+    "hook_ll": [
+      33.75,
+      21.87
+    ]
+  },
+  "sentences": [
+    {
+      "text": "Most countries fight to gain land\u2014except here, where two nations refuse to claim this desert.",
+      "rate": "+6%",
+      "pitch": "+2Hz"
+    },
+    {
+      "text": "Meet Bir Tawil, a barren trapezoid trapped between Egypt and Sudan.",
+      "rate": "+2%",
+      "pitch": "+0Hz"
+    },
+    {
+      "text": "In 1899, Britain drew a straight border line.",
+      "rate": "+0%",
+      "pitch": "-1Hz"
+    },
+    {
+      "text": "Three years later, they drew a jagged line, creating two disputed zones.",
+      "rate": "+3%",
+      "pitch": "+1Hz"
+    },
+    {
+      "text": "Oil-rich Halaib on the coast, and empty Bir Tawil inland.",
+      "rate": "-1%",
+      "pitch": "-1Hz"
+    },
+    {
+      "text": "Claiming Bir Tawil means giving up Halaib, so both refuse to touch it.",
+      "rate": "+2%",
+      "pitch": "+0Hz"
+    },
+    {
+      "text": "If you planted a flag tomorrow, would you claim it\u2014Yes or No? Comment below.",
+      "rate": "+4%",
+      "pitch": "+2Hz"
+    }
+  ],
+  "countries": [
+    {
+      "name": "Egypt",
+      "iso_a3": "EGY",
+      "iso2": "eg",
+      "cue": "Egypt",
+      "label_ll": [
+        29.8,
+        26.8
+      ],
+      "fade_after_t": 11.5,
+      "hide_at": 15.0
+    },
+    {
+      "name": "Sudan",
+      "iso_a3": "SDN",
+      "iso2": "sd",
+      "cue": "Sudan",
+      "label_ll": [
+        30.2,
+        16.0
+      ],
+      "fade_after_t": 11.5,
+      "hide_at": 15.0
+    }
+  ],
+  "lines": [
+    {
+      "cue": "1899",
+      "style": "straight",
+      "pill": "1899 STRAIGHT BORDER",
+      "color_bgr": [
+        248,
+        189,
+        56
+      ],
+      "coords": [
+        [
+          25.0,
+          22.0
+        ],
+        [
+          29.5,
+          22.0
+        ],
+        [
+          33.3,
+          22.0
+        ],
+        [
+          36.85,
+          22.0
+        ]
+      ]
+    },
+    {
+      "cue": "jagged",
+      "style": "jagged",
+      "pill": "1902 JAGGED BORDER",
+      "color_bgr": [
+        68,
+        68,
+        239
+      ],
+      "coords": [
+        [
+          33.3,
+          22.0
+        ],
+        [
+          33.35,
+          21.72
+        ],
+        [
+          34.15,
+          21.72
+        ],
+        [
+          34.25,
+          22.0
+        ],
+        [
+          35.2,
+          22.4
+        ],
+        [
+          35.75,
+          23.15
+        ]
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "cue": "Halaib",
+      "label": "HALAIB \u2022 OIL & COAST",
+      "color_bgr": [
+        94,
+        197,
+        34
+      ],
+      "label_ll": [
+        35.55,
+        22.42
+      ],
+      "dy": -65,
+      "coords": [
+        [
+          34.25,
+          22.0
+        ],
+        [
+          36.85,
+          22.0
+        ],
+        [
+          35.75,
+          23.15
+        ],
+        [
+          35.2,
+          22.4
+        ]
+      ]
+    },
+    {
+      "cue": "inland",
+      "label": "BIR TAWIL \u2022 NO CLAIM",
+      "color_bgr": [
+        68,
+        68,
+        239
+      ],
+      "label_ll": [
+        33.75,
+        21.87
+      ],
+      "dy": 80,
+      "coords": [
+        [
+          33.3,
+          22.0
+        ],
+        [
+          34.25,
+          22.0
+        ],
+        [
+          34.15,
+          21.72
+        ],
+        [
+          33.35,
+          21.72
+        ]
+      ]
+    }
+  ],
+  "routes": [],
+  "cta": {
+    "cue": "planted",
+    "pill": "WOULD YOU CLAIM IT?",
+    "left": "YES",
+    "right": "NO"
+  },
+  "camera_kf": [
+    [
+      0.0,
+      31.0,
+      22.0,
+      0.52
+    ],
+    [
+      4.8,
+      33.75,
+      21.87,
+      1.38
+    ],
+    [
+      8.5,
+      30.5,
+      22.0,
+      0.8
+    ],
+    [
+      12.0,
+      31.5,
+      21.8,
+      0.92
+    ],
+    [
+      16.0,
+      34.4,
+      22.2,
+      1.85
+    ],
+    [
+      20.5,
+      35.1,
+      22.3,
+      2.25
+    ],
+    [
+      26.0,
+      34.2,
+      22.0,
+      2.05
+    ],
+    [
+      36.0,
+      34.1,
+      22.0,
+      1.92
+    ]
+  ]
+}
